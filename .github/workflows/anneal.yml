@@ -32,7 +32,10 @@ jobs:
         with:
           toolchain: nightly-2026-05-31
           targets: x86_64-unknown-linux-gnu
-          components: rustc-dev
+          # llvm-tools-preview provides libLLVM-*-rust-1.98.0-nightly,
+          # which anneal-rustc-capture links against (rustc-dev alone
+          # fails with "unable to find library -lLLVM-…").
+          components: rustc-dev, llvm-tools-preview
 
       - name: Install pinned Lean via elan
         run: |

@@ -55,7 +55,8 @@ if [ "${ANNEAL_NO_INSTALL:-0}" != "1" ]; then
     command -v rustup >/dev/null || { echo "error: rustup not found" >&2; exit 2; }
     rustup toolchain install "$NIGHTLY" --profile minimal \
         --target x86_64-unknown-linux-gnu
-    rustup component add rustc-dev --toolchain "$NIGHTLY"
+    # llvm-tools-preview: capture links libLLVM-*-rust-… from it.
+    rustup component add rustc-dev llvm-tools-preview --toolchain "$NIGHTLY"
     if command -v elan >/dev/null; then
         elan toolchain install "leanprover/lean4:$LEAN_VERSION"
     fi
