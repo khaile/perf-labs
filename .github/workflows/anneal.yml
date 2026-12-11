@@ -15,7 +15,16 @@ jobs:
   verify-lab11:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout
+      # initializes a SHA-1 repo and then cannot fetch the SHA-256 commit
+      # by hash ("couldn't find remote ref <sha256>"), so clone manually
+      # with a matching object format.
+      - name: Check out perf-labs (SHA-256 object format)
+        run: |
+          git clone --object-format=sha256 --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git rev-parse --show-object-format
+          git rev-parse HEAD
 
       - name: Install pinned nightly (capture toolchain)
         uses: dtolnay/rust-toolchain@master
