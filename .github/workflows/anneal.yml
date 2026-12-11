@@ -1,0 +1,51 @@
+name: anneal-lab11
+
+# Anneal verification only runs on Linux (typed MIR capture authenticates
+# the rustc driver on Linux), and it is the expensive kind of CI, so this
+# workflow runs manually or when Lab 11 / the verify script changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "labs/lab11-anneal-verification/**"
+      - "scripts/anneal-verify.sh"
+      - ".github/workflows/anneal.yml"
+
+jobs:
+  verify-lab11:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned nightly (capture toolchain)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-05-31
+          targets: x86_64-unknown-linux-gnu
+          components: rustc-dev
+
+      - name: Install pinned Lean via elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+
+      - name: Check out Anneal (pinned, matching scripts/anneal-verify.sh)
+        uses: actions/checkout@v4
+        with:
+          repository: google/anneal
+          ref: 48eb5a8d1339f1aa21564011583327b66639f601
+          path: anneal-src
+
+      - name: Verify Lab 11 kernels with Anneal
+        env:
+          ANNEAL_SRC: ${{ github.workspace }}/anneal-src
+          ANNEAL_NO_INSTALL: "1"
+        run: bash scripts/anneal-verify.sh
+
+      - name: Upload Anneal receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anneal-lab11-receipt
+          path: target/anneal-receipts/
+          if-no-files-found: ignore

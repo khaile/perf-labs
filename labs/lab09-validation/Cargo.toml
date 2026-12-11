@@ -1,0 +1,7 @@
+[package]
+name = "lab09-validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
