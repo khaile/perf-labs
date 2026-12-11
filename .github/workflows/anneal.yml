@@ -17,11 +17,12 @@ jobs:
     steps:
       # This repository uses the SHA-256 object format. actions/checkout
       # initializes a SHA-1 repo and then cannot fetch the SHA-256 commit
-      # by hash ("couldn't find remote ref <sha256>"), so clone manually
-      # with a matching object format.
+      # by hash ("couldn't find remote ref <sha256>"). A plain clone
+      # negotiates the object format from the server, so clone manually
+      # (git clone has no --object-format flag; negotiation does it).
       - name: Check out perf-labs (SHA-256 object format)
         run: |
-          git clone --object-format=sha256 --depth 1 \
+          git clone --depth 1 \
             "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
           git rev-parse --show-object-format
           git rev-parse HEAD
