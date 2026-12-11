@@ -38,6 +38,11 @@ jobs:
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
             | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          # elan installs toolchains lazily and only edits shell profiles;
+          # materialize v4.35.0 explicitly with absolute paths.
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.35.0
+          "$HOME/.elan/bin/elan" run leanprover/lean4:v4.35.0 lean --version
+          ls "$HOME/.elan/toolchains"
 
       - name: Check out Anneal (pinned, matching scripts/anneal-verify.sh)
         uses: actions/checkout@v4

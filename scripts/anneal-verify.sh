@@ -27,6 +27,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# elan/rustup shims live here; non-interactive CI shells often lack them on PATH.
+export PATH="$HOME/.elan/bin:$HOME/.cargo/bin:$PATH"
 ANNEAL_REV="${ANNEAL_REV:-48eb5a8d1339f1aa21564011583327b66639f601}"
 NIGHTLY="${ANNEAL_NIGHTLY:-nightly-2026-05-31}"
 LEAN_VERSION="${ANNEAL_LEAN:-v4.35.0}"
@@ -67,7 +69,15 @@ for cand in "$HOME"/.elan/toolchains/*"$LEAN_VERSION"*/bin/lean; do
     if [ -x "$cand" ]; then LEAN_BIN="$cand"; break; fi
 done
 if [ -z "$LEAN_BIN" ] && command -v elan >/dev/null; then
+    # elan installs lazily; materialize the toolchain, then re-glob for the
+    # real binary (the elan proxy at ~/.elan/bin/lean fails Anneal's
+    # binary-hash audit, so `elan run … which lean` is only a last resort).
     elan toolchain install "leanprover/lean4:$LEAN_VERSION"
+    for cand in "$HOME"/.elan/toolchains/*"$LEAN_VERSION"*/bin/lean; do
+        if [ -x "$cand" ]; then LEAN_BIN="$cand"; break; fi
+    done
+fi
+if [ -z "$LEAN_BIN" ] && command -v elan >/dev/null; then
     LEAN_BIN="$(elan run "leanprover/lean4:$LEAN_VERSION" which lean)"
 fi
 if [ -z "$LEAN_BIN" ] || [ ! -x "$LEAN_BIN" ]; then
