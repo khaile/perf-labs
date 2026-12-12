@@ -1,4 +1,4 @@
-# Lab 07 — Memory Ordering: Message Passing, Store Buffering, Seqlock
+# Lab 07 – Memory Ordering: Message Passing, Store Buffering, Seqlock
 
 **Book:** Ch. 15 (Memory Ordering), Appendix C (Why Memory Barriers?), §14.3/§13.5 (seqlocks). Read Ch. 15 with this lab open.
 
@@ -11,7 +11,7 @@ cargo test -p lab07-memory-ordering
 
 ## What's here
 
-### A. Message passing — one flag publishes another variable
+### A. Message passing – one flag publishes another variable
 
 `message_passing_ordered`: writer stores data (Relaxed), then stores
 `ready=true` with **Release**; reader spins on **Acquire** load of
@@ -23,30 +23,30 @@ single most reused pattern in the book (§15.3.3, Fig. 15.3).
 `message_passing_relaxed_once` removes both orderings. The language
 model now permits seeing `ready` before data. On x86 the hardware is
 TSO (stores are never reordered with other stores by the CPU), so you
-will likely measure 0/200 anomalies — and that is exactly the trap the
+will likely measure 0/200 anomalies – and that is exactly the trap the
 book warns about since Ch. 3: *it worked in testing* ≠ *it is correct*.
 On ARM (Apple silicon!), stores *can* be reordered by hardware.
 
 `message_passing_fenced` shows the explicit-fence spelling
-(`fence(Release)` / `fence(Acquire)`) — equivalent ordering glue,
+(`fence(Release)` / `fence(Acquire)`) – equivalent ordering glue,
 sometimes clearer at the "barrier" abstraction level of Appendix C.
 
-### B. Store buffering — the forbidden outcome
+### B. Store buffering – the forbidden outcome
 
 Both threads store 1, then load the other's variable. Can both loads
 see 0? With Relaxed on x86: yes (each load can hit before the other's
-store drains from its store buffer) — count them. With SeqCst: never;
+store drains from its store buffer) – count them. With SeqCst: never;
 SeqCst imposes a single total order consistent with program order, and
 (0,0) would contradict it. The test asserts only the SeqCst half,
 because asserting "Relaxed *must* reorder" would be hardware-flaky.
 
-### C. Seqlock — optimistic reads, retry on tear
+### C. Seqlock – optimistic reads, retry on tear
 
 `SeqLock` holds an even/odd sequence counter over an *(x, y)* pair
 that must always satisfy x == y. Writers (serialized by a mutex) flip
 the sequence odd, write both fields, flip even with Release. Readers
 load Acquire, copy both fields, re-load Acquire, and accept only if
-the sequence is unchanged — otherwise a write overlapped and the pair
+the sequence is unchanged – otherwise a write overlapped and the pair
 may be torn, so retry without ever blocking the writer.
 
 Kernel seqlocks protect plain memory and can produce torn reads that
@@ -54,7 +54,7 @@ readers must sanitize (§14.3). Rust forbids unsynchronized plain-memory
 reads, so our payload fields are individually atomic: tearing is
 *logically* possible mid-retry, never undefined behavior. A real Rust
 seqlock over non-atomic data needs `UnsafeCell` plus a proof that
-torn reads are harmless — a good advanced exercise, not a first step.
+torn reads are harmless – a good advanced exercise, not a first step.
 
 ## Experiments
 

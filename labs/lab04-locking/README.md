@@ -1,4 +1,4 @@
-# Lab 04 — Locking, Ordering, and the Parallel Fastpath
+# Lab 04 – Locking, Ordering, and the Parallel Fastpath
 
 **Book:** Ch. 7 (Locking), §6.4.1 (reader/writer fastpath), §6.3.5 (granularity costs).
 
@@ -20,14 +20,14 @@ no cycle can form. Deterministic, but a thread *blocks* holding its
 first lock.
 
 `Bank::transfer_try` never blocks: grab both locks or release and
-retry. No one ever waits while holding, so no cycle either — but now
+retry. No one ever waits while holding, so no cycle either – but now
 progress is probabilistic. Under heavy contention threads can
 *livelock* (retry forever, collide forever). The bound of 1,000
 attempts plus fallback to ordered locking is the standard hybrid; the
 book discusses the same trade under "locking" performance hazards.
 
 The C version asks you to reproduce the deadlock by locking in
-argument order. In Rust you *can* write it — and hang. Try it in a
+argument order. In Rust you *can* write it – and hang. Try it in a
 scratch copy with a timeout, then delete it: the lab's point is the
 fix, not the hang.
 
@@ -39,7 +39,7 @@ the common case (readers) never serializes. Two Rust-specific traps:
 
 - **No upgrade:** holding a read guard and asking for `write()` on the
   same thread self-deadlocks (the write waits for your own read).
-  Clone the value out, drop the read guard, then write — exactly what
+  Clone the value out, drop the read guard, then write – exactly what
   `get` does.
 - **Platform variance:** whether readers or writers win contention is
   documented as implementation-defined for `std::RwLock`. If writer
@@ -62,7 +62,7 @@ the common case (readers) never serializes. Two Rust-specific traps:
 - Guards are values: `let _g = lock()` that is never used still drops
   at scope end, but `let _ = lock()` drops *immediately*. Holding-time
   bugs in Rust are usually one underscore away from locking bugs.
-- `try_lock` failure includes *poisoned* — distinguish contention from
+- `try_lock` failure includes *poisoned* – distinguish contention from
   poisoning before retrying in production code.
 - Lock ordering is a protocol, not a hint: document it at the type
   (`Bank`'s doc comment) and enforce it in one place.
@@ -77,7 +77,7 @@ the common case (readers) never serializes. Two Rust-specific traps:
 
 1. Blocking edges only ever point from a held lock to a higher-indexed
    lock. A cycle needs strictly increasing indices that wrap to the
-   start — impossible. No cycle ⇒ no deadlock (the book's wait-for
+   start – impossible. No cycle ⇒ no deadlock (the book's wait-for
    graph argument, §7).
 2. It trades blocking for progress risk: unlucky schedules can starve
    a thread indefinitely, and the retry loop burns CPU. Ordered

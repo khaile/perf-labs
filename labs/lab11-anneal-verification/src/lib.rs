@@ -1,7 +1,7 @@
-//! Lab 11 — Scalar kernels for Anneal verification (perfbook Ch. 12).
+//! Lab 11 – Scalar kernels for Anneal verification (perfbook Ch. 12).
 //!
 //! These four functions are lifted from earlier labs and rewritten as
-//! pure, total, scalar kernels — the subset Anneal's Profile v1 /
+//! pure, total, scalar kernels – the subset Anneal's Profile v1 /
 //! `Anneal.AiPcc` auto-prover supports (see `anneal/` and the README):
 //!
 //! | Kernel | Source lab | Fault risk being excluded |
@@ -13,7 +13,7 @@
 //!
 //! Everything is deliberately boring: no pointers, no allocation, no
 //! loops, no calls between kernels. That is not a limitation of the
-//! lab — it is the current alpha boundary of the verifier, documented
+//! lab – it is the current alpha boundary of the verifier, documented
 //! in the README. Concurrency, atomics, and the Lab 08 stack are
 //! *outside* that boundary today; Ch. 12's formal story for them is
 //! model checking (Lab 09), with Anneal covering the arithmetic core.
@@ -27,7 +27,7 @@ const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 
 /// One xorshift64* step (Lab 09's `Rng::next_u64` inner function).
 /// Contract (from Lab 09's tests): `step(0) == 0`, deterministic, and
-/// defined for every input — shifts are by constants < 64 and the
+/// defined for every input – shifts are by constants < 64 and the
 /// final multiply is the low 64 bits of the full product, computed by
 /// widening to `u128` (which cannot overflow: factors are < 2^64).
 /// The widening form is deliberate: `wrapping_mul` lowers to a MIR
@@ -48,7 +48,7 @@ pub fn fnv1a_step(hash: u64, byte: u64) -> u64 {
 
 /// Route a hash to a shard in `0..SHARD_COUNT` (Lab 10).
 /// `SHARD_COUNT` is a power of two, so masking with `SHARD_COUNT - 1`
-/// is exactly `hash % SHARD_COUNT` — with no remainder operation and
+/// is exactly `hash % SHARD_COUNT` – with no remainder operation and
 /// therefore no remainder-by-zero assert for the prover to discharge.
 pub fn shard_index(hash: u64) -> u64 {
     hash & (SHARD_COUNT - 1)
@@ -56,7 +56,7 @@ pub fn shard_index(hash: u64) -> u64 {
 
 /// Lab 04's transfer, reduced to one account: subtract `amount` only
 /// when it is non-negative and affordable; otherwise leave the balance
-/// untouched. The guard is exactly the overflow precondition —
+/// untouched. The guard is exactly the overflow precondition –
 /// inside the branch, `0 <= amount <= balance`, so the subtraction
 /// lands in `[0, i64::MAX]` and cannot overflow for *any* inputs.
 pub fn debit_if_affordable(balance: i64, amount: i64) -> i64 {
@@ -86,7 +86,7 @@ mod tests {
 
     #[test]
     fn fnv1a_step_matches_lab10_definition() {
-        // FNV offset basis folded with 'a' (0x61) — recomputed here
+        // FNV offset basis folded with 'a' (0x61) – recomputed here
         // independently with u128 masking instead of wrapping_mul.
         let basis: u128 = 0xcbf2_9ce4_8422_2325;
         let expect = ((basis ^ 0x61) * 0x0000_0100_0000_01b3) & 0xffff_ffff_ffff_ffff;

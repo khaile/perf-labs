@@ -1,4 +1,4 @@
-//! Lab 06 — Toy RCU (perfbook Ch. 9, §14.5-ish, Appendix B).
+//! Lab 06 – Toy RCU (perfbook Ch. 9, §14.5-ish, Appendix B).
 //!
 //! Kernel RCU in one paragraph: readers walk a data structure with no
 //! locking; writers publish a new version and retire the old one;
@@ -6,8 +6,8 @@
 //! the old memory. This lab builds the same shape from safe Rust:
 //!
 //!   * Readers: clone an `Arc<HashMap<..>>` snapshot (brief read lock),
-//!     then read the immutable map with **no lock held** — the fastpath.
-//!   * Writer: copy-on-write — build a new map, publish by swapping the
+//!     then read the immutable map with **no lock held** – the fastpath.
+//!   * Writer: copy-on-write – build a new map, publish by swapping the
 //!     `Arc` under the write lock, retire the old `Arc`.
 //!   * Reclamation: `Arc` strong counts *are* the grace-period detector.
 //!     An old snapshot is freed only when the last reader drops its
@@ -43,7 +43,7 @@ impl RcuMap {
     }
 
     /// Reader path: grab a snapshot `Arc`, drop the lock, then read
-    /// lock-free. The snapshot cannot change under us — it is immutable
+    /// lock-free. The snapshot cannot change under us – it is immutable
     /// and we co-own it.
     fn get(&self, key: &str) -> Option<u64> {
         let snap = Arc::clone(&self.current.read().unwrap());
@@ -60,7 +60,7 @@ impl RcuMap {
     }
 
     /// Writer path: copy the current map, mutate the copy, publish,
-    /// retire the old version. O(n) per write — the price RCU pays to
+    /// retire the old version. O(n) per write – the price RCU pays to
     /// keep reads (the common case) lock-free.
     fn put(&self, key: &str, value: u64) {
         let _writer = self.write_lock.lock().unwrap();

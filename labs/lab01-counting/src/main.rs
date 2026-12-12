@@ -1,14 +1,14 @@
-//! Lab 01 — Counting (perfbook Ch. 5, with Ch. 2/3/4/8 vocabulary).
+//! Lab 01 – Counting (perfbook Ch. 5, with Ch. 2/3/4/8 vocabulary).
 //!
 //! Four ways to count in parallel, from most to least synchronization:
-//!   1. one shared `Mutex<u64>`        — correct, everything serializes
-//!   2. one shared `AtomicU64`         — correct, hardware RMW contends
-//!   3. manual load/add/store (Relaxed)— NOT correct: lost updates
-//!   4. scoped threads return partials — correct, nobody contends (Ch. 8)
+//!   1. one shared `Mutex<u64>`        – correct, everything serializes
+//!   2. one shared `AtomicU64`         – correct, hardware RMW contends
+//!   3. manual load/add/store (Relaxed)– NOT correct: lost updates
+//!   4. scoped threads return partials – correct, nobody contends (Ch. 8)
 //!
 //! Rust note: the C version of (3) with a plain `u64` would be a data race
 //! (undefined behavior). Here each load/store is atomic, so interleavings
-//! are defined — they just lose increments. The borrow checker forced the
+//! are defined – they just lose increments. The borrow checker forced the
 //! design choice; that is the point of Ch. 4.3/8 in Rust form.
 
 use std::sync::Mutex;
@@ -33,7 +33,7 @@ fn count_with_mutex_each(n_threads: usize, per_thread: u64) -> u64 {
 }
 
 /// (1b) Lock once, count locally, add the batch. Same answer, far less
-/// contention per unit of work — compare timings in `main`.
+/// contention per unit of work – compare timings in `main`.
 fn count_with_mutex_batch(n_threads: usize, per_thread: u64) -> u64 {
     let counter = Mutex::new(0u64);
     thread::scope(|s| {

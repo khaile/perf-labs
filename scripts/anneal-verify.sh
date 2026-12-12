@@ -21,7 +21,7 @@
 #   ANNEAL_NO_INSTALL=1         skip rustup/elan installs (CI pre-provisions)
 #   ANNEAL_ALLOW_UNSANDBOXED=1  pass --allow-unsandboxed-elaboration
 #                               (needed in containers without bwrap;
-#                               receipts are then TAINTED — see README)
+#                               receipts are then TAINTED – see README)
 #   ANNEAL_ARTIFACTS            artifact dir (must not already exist)
 #   ANNEAL_RECEIPT              receipt JSON path
 set -euo pipefail

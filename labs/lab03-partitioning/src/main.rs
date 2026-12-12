@@ -1,7 +1,7 @@
-//! Lab 03 — Partitioning (perfbook Ch. 6).
+//! Lab 03 – Partitioning (perfbook Ch. 6).
 //!
 //! Three faces of §6.1/6.3:
-//!  A. Data ownership: disjoint `chunks_mut` — no locks at all.
+//!  A. Data ownership: disjoint `chunks_mut` – no locks at all.
 //!  B. Work partitioning: a shared double-ended queue; workers steal
 //!     from either end (the book's deque exercise, §6.1.2). The lock is
 //!     held only for the pop, i.e. the parallel fastpath of §6.4.1.
@@ -15,7 +15,7 @@ use std::thread;
 // --- A. Disjoint ownership -------------------------------------------
 
 /// Transform each element in place. `chunks_mut` splits the slice into
-/// disjoint mutable pieces — the borrow checker *proves* no aliasing,
+/// disjoint mutable pieces – the borrow checker *proves* no aliasing,
 /// so no synchronization is needed. This is data ownership (§6.3.4).
 fn double_in_place(data: &mut [i64]) {
     thread::scope(|s| {
@@ -69,7 +69,7 @@ fn process_deque(items: Vec<i64>, n_workers: usize) -> Vec<i64> {
 /// Each philosopher eats `meals` times, then returns its count by value.
 /// Chopstick order: always take the lower-indexed stick first. A cycle
 /// in the wait-for graph would require indices to strictly increase
-/// around the ring and wrap — impossible, so deadlock cannot occur.
+/// around the ring and wrap – impossible, so deadlock cannot occur.
 fn dine(n: usize, meals: usize) -> Vec<usize> {
     let chopsticks: Vec<Mutex<()>> = (0..n).map(|_| Mutex::new(())).collect();
     thread::scope(|s| {

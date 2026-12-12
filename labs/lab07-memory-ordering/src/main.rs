@@ -1,10 +1,10 @@
-//! Lab 07 — Memory ordering (perfbook Ch. 15, Appendix C; seqlock §14.3).
+//! Lab 07 – Memory ordering (perfbook Ch. 15, Appendix C; seqlock §14.3).
 //!
 //! Three litmus-shaped experiments:
 //!
 //!  A. Message passing (`data`/`ready` flags). With Release-store /
 //!     Acquire-load, seeing `ready` *guarantees* the earlier data store
-//!     is visible. With Relaxed everywhere it does not — on x86/ARM the
+//!     is visible. With Relaxed everywhere it does not – on x86/ARM the
 //!     hardware may still cooperate, which is precisely the trap: the
 //!     compiler is allowed to break it, and on some targets does.
 //!
@@ -16,7 +16,7 @@
 //!  C. Seqlock over an atomic pair: sequence counter odd = write in
 //!     progress. Readers retry until the sequence is stable and even,
 //!     so they never accept a torn (x != y) pair. Payload fields are
-//!     atomics, so no UB — unlike a kernel seqlock over plain memory,
+//!     atomics, so no UB – unlike a kernel seqlock over plain memory,
 //!     whose Rust ports need `UnsafeCell` and a proof. Our version
 //!     teaches the algorithm without the unsoundness.
 
@@ -50,7 +50,7 @@ fn message_passing_ordered() -> u64 {
 }
 
 /// A'. Same shape, Relaxed everywhere: allowed to observe `ready`
-/// before the data. On x86 this usually still passes — a *permitted*
+/// before the data. On x86 this usually still passes – a *permitted*
 /// outcome is not a *guaranteed* one. We only count anomalies.
 fn message_passing_relaxed_once() -> u64 {
     let data = AtomicUsize::new(0);
@@ -76,7 +76,7 @@ fn message_passing_relaxed_once() -> u64 {
 /// A''. Relaxed + explicit fences (the book's Appendix C remedy in
 /// atomic form): a StoreLoad fence on the writer side orders its two
 /// stores on weakly-ordered hardware. The reader side still has no
-/// guarantee in the language model — the proper fix is Release/Acquire
+/// guarantee in the language model – the proper fix is Release/Acquire
 /// (A) or SeqCst (B). Fences here are shown for vocabulary, and the
 /// fence-based reader variant uses Acquire semantics via a load plus
 /// an Acquire fence after observing the flag.
@@ -270,7 +270,7 @@ mod tests {
     #[test]
     fn relaxed_message_passing_never_invents_values() {
         // Anomalies are *permitted*, but the only values that exist are
-        // 0 (initial) and VALUE — never garbage. Checks the shape only.
+        // 0 (initial) and VALUE – never garbage. Checks the shape only.
         for _ in 0..50 {
             let v = message_passing_relaxed_once();
             assert!(v == 0 || v == VALUE, "invented value {v}");

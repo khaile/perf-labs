@@ -1,10 +1,10 @@
-//! Lab 04 — Locking (perfbook Ch. 7, fastpath §6.4.1).
+//! Lab 04 – Locking (perfbook Ch. 7, fastpath §6.4.1).
 //!
 //! Two lock strategies for transferring between accounts:
-//!   * ordered: always lock the lower account index first — deadlock-free
+//!   * ordered: always lock the lower account index first – deadlock-free
 //!     by construction, may block (used in Lab 09's invariant test too).
 //!   * try-lock + backoff: never block holding a lock; retry on failure.
-//!     Deadlock-free, but progress is probabilistic — and it *can* livelock
+//!     Deadlock-free, but progress is probabilistic – and it *can* livelock
 //!     under contention, unlike the ordered version.
 //!
 //! Plus the reader/writer fastpath: `RwLock` reads run in parallel;
@@ -179,7 +179,7 @@ mod tests {
     #[test]
     fn try_transfer_conserves_total() {
         let bank = Bank::new(&[100, 100]);
-        // Opposite directions concurrently — the classic deadlock pair.
+        // Opposite directions concurrently – the classic deadlock pair.
         thread::scope(|s| {
             for _ in 0..2 {
                 let b = &bank;

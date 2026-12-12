@@ -1,4 +1,4 @@
-//! Lab 05 — Deferred processing (perfbook Ch. 9).
+//! Lab 05 – Deferred processing (perfbook Ch. 9).
 //!
 //! Two mechanisms, one idea: *do work later, at a safe point*.
 //!
@@ -7,7 +7,7 @@
 //!     This is "defer the computation, parallelize the queue".
 //!
 //!  B. Grace-period callbacks (§9.3/9.4): a callback deferred while
-//!     readers are active must not run until they unregister — the
+//!     readers are active must not run until they unregister – the
 //!     same shape as `call_rcu` waiting out a grace period before
 //!     freeing/reusing memory. Here "safe" means "no reader active",
 //!     and `run_ready` is the explicit grace-period boundary.

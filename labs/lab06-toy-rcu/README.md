@@ -1,4 +1,4 @@
-# Lab 06 — Toy RCU: Snapshot Reads and Deferred Reclamation
+# Lab 06 – Toy RCU: Snapshot Reads and Deferred Reclamation
 
 **Book:** Ch. 9 (Deferred Processing), Ch. 14 (Advanced Synchronization), Appendix B (Toy RCU Implementations).
 
@@ -25,7 +25,7 @@ shape with safe Rust primitives:
 
 The key move is in `get`: the read lock is held only long enough to
 clone the `Arc`. After that the reader touches an immutable
-`HashMap` in shared ownership — no lock, no tearing, no use-after-free,
+`HashMap` in shared ownership – no lock, no tearing, no use-after-free,
 because `Arc` keeps the allocation alive exactly as long as any reader
 references it. That is the grace period, proven by the type system
 instead of by quiescent-state tracking.
@@ -41,7 +41,7 @@ instead of by quiescent-state tracking.
   here is a teaching simplification (Appendix B does the same in C).
 - **Many retired epochs accumulate** until `reclaim()` runs. Readers
   that pin snapshots forever (or clone them in a loop and leak) delay
-  reclamation indefinitely — the same failure mode as a CPU that never
+  reclamation indefinitely – the same failure mode as a CPU that never
   enters the kernel in QSBR-based RCU (§9.4.6).
 
 ## Experiments
@@ -49,7 +49,7 @@ instead of by quiescent-state tracking.
 1. Hold a snapshot across many writes, call `reclaim()`, watch it
    return 0 forever. What production rule does this correspond to?
 2. Replace the `RwLock<Arc<…>>` with `arc-swap::ArcSwap` (add the
-   crate in a scratch copy). Readers become fully lockfree — measure
+   crate in a scratch copy). Readers become fully lockfree – measure
    the contention difference under 8 reader threads with `perf`-style
    repetitions of `main`.
 3. Feed retired snapshots into Lab 05's `GraceQueue` instead of
@@ -62,7 +62,7 @@ instead of by quiescent-state tracking.
 ## Pitfalls
 
 - `snapshot()` clones are cheap (refcount bump), but that bump is an
-  atomic RMW on a shared cache line — under extreme reader counts it
+  atomic RMW on a shared cache line – under extreme reader counts it
   is the new bottleneck. Kernel RCU readers touch no shared writable
   state at all. Know which regime you are in.
 - `strong_count` is a *hint*, not a proof, if other `Arc`s exist
@@ -83,11 +83,11 @@ instead of by quiescent-state tracking.
 
 1. `Arc` ownership is shared: the allocation lives while *any* clone
    exists. Publication changes which snapshot *new* readers get;
-   existing clones keep the old epoch alive — grace period by
+   existing clones keep the old epoch alive – grace period by
    refcount.
 2. Because reclamation must wait for the grace period to end. The
    retired entry's `Arc` is one reference; the pinned snapshot is
    another (`strong_count > 1`), and freeing would pull memory from
-   under a live reader — the exact bug RCU exists to prevent.
+   under a live reader – the exact bug RCU exists to prevent.
 
 </details>

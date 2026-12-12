@@ -1,4 +1,4 @@
-//! Lab 02 — False sharing (perfbook Ch. 3.1.7/3.2, Ch. 5.2.2).
+//! Lab 02 – False sharing (perfbook Ch. 3.1.7/3.2, Ch. 5.2.2).
 //!
 //! Threads increment *different* counters. If two counters live in the
 //! same 64-byte cache line, every write invalidates the line in the other
@@ -99,7 +99,7 @@ fn main() {
 
     println!("\nTry: 1 thread (gap should vanish), then 2, 4, 8.");
     println!("Try: align(128) on Apple silicon. Try: both counters in ONE thread");
-    println!("alternating — fast again, proving sharing, not atomics, is the cost.");
+    println!("alternating – fast again, proving sharing, not atomics, is the cost.");
 }
 
 #[cfg(test)]

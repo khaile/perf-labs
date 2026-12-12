@@ -1,6 +1,6 @@
-# Lab 05 — Deferred Processing: Work Queues and Grace Periods
+# Lab 05 – Deferred Processing: Work Queues and Grace Periods
 
-**Book:** Ch. 9 (Deferred Processing) — work queues §9.6, RCU callbacks §9.3–9.5.
+**Book:** Ch. 9 (Deferred Processing) – work queues §9.6, RCU callbacks §9.3–9.5.
 
 ## Run
 
@@ -18,18 +18,18 @@ receiver behind a `Mutex`, one thread per worker, `Box<dyn FnOnce>`
 jobs. Three details worth noticing:
 
 - Workers hold the receiver lock only while blocked in `recv`, never
-  while executing a job — the lock protects the *hand-off*, not the work.
+  while executing a job – the lock protects the *hand-off*, not the work.
 - Shutdown is channel closure: dropping the sender makes every
   `recv` return `Err` after the queue drains, and `Drop` joins all
-  workers. **No job is lost or left running after the pool is gone** —
+  workers. **No job is lost or left running after the pool is gone** –
   the test asserts the counter reaches exactly 500 after `drop`.
 - Jobs are `FnOnce`, so each can capture owned state (an `Arc` counter,
-  a `Vec` slot) and move it into the worker — Ch. 8 ownership again.
+  a `Vec` slot) and move it into the worker – Ch. 8 ownership again.
 
 ### B. Grace-period callbacks
 
 `GraceQueue` models `call_rcu`: `defer(f)` schedules a callback, but it
-runs only when the active-reader set is empty — i.e. after a *grace
+runs only when the active-reader set is empty – i.e. after a *grace
 period* during which every reader that could touch the old object has
 finished. `reader_exit` of the last reader triggers the run.
 
@@ -47,7 +47,7 @@ delay is what makes reclamation safe.
    rather than "whoever is active now". Which semantics match kernel
    RCU (callbacks must wait only for readers active at defer time)?
 3. Chain deferrals: a callback that itself calls `defer`. Deadlock?
-   Reordering? Kernel RCU has rules here too (§9.5) — find them in the
+   Reordering? Kernel RCU has rules here too (§9.5) – find them in the
    book and compare with what your queue does.
 4. Combine with Lab 06: retire an old map snapshot into this queue;
    free it only from the callback. Congratulations, you built

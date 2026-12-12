@@ -1,18 +1,18 @@
-//! Lab 08 — Treiber lock-free stack (perfbook Ch. 10, §14.2; ABA §10.3.2).
+//! Lab 08 – Treiber lock-free stack (perfbook Ch. 10, §14.2; ABA §10.3.2).
 //!
 //! The classic CAS-loop stack:
 //!   push: read head, link new node to it, CAS head := new node.
 //!   pop:  read head + head.next, CAS head := next; winner owns the node.
 //!
 //! The teaching twist is reclamation. A textbook C pop frees the node
-//! immediately — unsafe if another thread is still looking at it, and
+//! immediately – unsafe if another thread is still looking at it, and
 //! it reopens the ABA problem (head address reused by a new node makes
 //! a stale CAS succeed wrongly). Here popped nodes are *retired* into a
 //! list (Lab 05's deferred processing; Ch. 9) and only freed in `Drop`,
 //! when no thread can reference the stack. Addresses are never reused
 //! while the stack lives, so ABA cannot occur and every dereference of
 //! a head we observed stays valid. Slow readers may spin on a retired
-//! head, fail their CAS, reload, and progress — eventual, not immediate.
+//! head, fail their CAS, reload, and progress – eventual, not immediate.
 //!
 //! SAFETY CONTRACT (the whole unsafe surface):
 //!   * A node is dereferenced only while it is linked in the stack or
@@ -60,7 +60,7 @@ impl Stack {
         }));
         loop {
             let head = self.head.load(Ordering::Acquire);
-            // SAFETY: unpublished node — no other thread can reach it yet.
+            // SAFETY: unpublished node – no other thread can reach it yet.
             unsafe { (*node).next = head };
             if self
                 .head
@@ -88,7 +88,7 @@ impl Stack {
                 .compare_exchange_weak(head, next, Ordering::AcqRel, Ordering::Acquire)
                 .is_ok()
             {
-                // SAFETY: we won the CAS — the node is unlinked and only
+                // SAFETY: we won the CAS – the node is unlinked and only
                 // we can reach it now; retired-not-freed keeps it alive.
                 let value = unsafe { (*head).value };
                 self.retired.lock().unwrap().push(head);

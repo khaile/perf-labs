@@ -1,16 +1,16 @@
-//! Lab 10 — Capstone: a sharded key-value store (perfbook Ch. 13).
+//! Lab 10 – Capstone: a sharded key-value store (perfbook Ch. 13).
 //!
 //! Everything from earlier labs, assembled:
 //!   * Sharding/partitioning (Ch. 6): 16 independent `Mutex<HashMap>`s;
 //!     keys route by FNV-1a hash, so unrelated keys never contend.
 //!   * Per-shard counters (Ch. 5): one `AtomicU64` per shard counts ops
-//!     with `Relaxed` fetch_add — approximate statistics, §5.2 style.
+//!     with `Relaxed` fetch_add – approximate statistics, §5.2 style.
 //!     Exactness lives in the shard lock; the counter is telemetry.
 //!   * Deferred processing (Ch. 9): `remove` only *tombstones* a key
 //!     and enqueues a generation-stamped cleanup job; `compact()`
 //!     physically erases later. The generation stamp is what stops a
 //!     stale cleanup from erasing a key that was removed, revived by
-//!     `put`, and is now alive again — the classic deferred-work race.
+//!     `put`, and is now alive again – the classic deferred-work race.
 //!   * Validation (Ch. 11): concurrent tests assert exact totals where
 //!     the design is exact (hot-key increments under the shard lock)
 //!     and only invariants where it is approximate (op counters).
@@ -108,7 +108,7 @@ impl ShardedKv {
     }
 
     /// Drain pending cleanups. A job erases only if the key's tombstone
-    /// generation still matches — a revived key survives compaction.
+    /// generation still matches – a revived key survives compaction.
     /// Returns how many keys were physically erased.
     fn compact(&self) -> usize {
         let jobs: Vec<_> = self.pending.lock().unwrap().drain(..).collect();
@@ -126,7 +126,7 @@ impl ShardedKv {
     }
 
     /// Physical entries still stored (including tombstoned ones awaiting
-    /// compaction) — the gap vs. logical size is the deferred-work debt.
+    /// compaction) – the gap vs. logical size is the deferred-work debt.
     fn physical_len(&self) -> usize {
         self.shards
             .iter()

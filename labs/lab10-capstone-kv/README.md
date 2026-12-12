@@ -1,4 +1,4 @@
-# Lab 10 — Capstone: A Sharded Key-Value Store
+# Lab 10 – Capstone: A Sharded Key-Value Store
 
 **Book:** Ch. 13 (Putting It All Together), drawing on Ch. 5, 6, 9, 11.
 
@@ -11,7 +11,7 @@ cargo test -p lab10-capstone-kv
 
 ## What's here
 
-`ShardedKv` is deliberately small but structurally complete — every
+`ShardedKv` is deliberately small but structurally complete – every
 decision is one from an earlier lab:
 
 | Design choice | Lab | Book |
@@ -25,7 +25,7 @@ decision is one from an earlier lab:
 ### The deferred-delete race (the interesting bug)
 
 `remove("k")` enqueues "physically erase k later". If `put("k", 2)`
-revives the key before compaction runs, the queued job is stale — and
+revives the key before compaction runs, the queued job is stale – and
 erasing on its say-so would delete live data. The fix timestamps each
 removal with a generation number: the job erases only if the key is
 still tombstoned at *that* generation. `put`/`incr` clear the
@@ -42,7 +42,7 @@ everything deferred must carry proof that the world hasn't moved on.
 - `total_ops()` is **approximate telemetry** (§5.2): Relaxed per-shard
   counters, summed opportunistically. Mid-flight it can lag in-flight
   ops; after joining it is exact here. If you needed exact *live*
-  totals you'd sum under locks (Lab 09's snapshot) — and pay for it.
+  totals you'd sum under locks (Lab 09's snapshot) – and pay for it.
 
 Knowing which numbers in your system are invariants and which are
 statistics is §5.5's whole discussion, applied.
@@ -53,7 +53,7 @@ statistics is §5.5's whole discussion, applied.
    `revived_key_survives_stale_cleanup` fail. Restore it. That test is
    your regression oracle for the race.
 2. Add a `get` fastpath with `try_read`-style snapshot (Lab 06):
-   clone the value out under the shard lock is already brief — what
+   clone the value out under the shard lock is already brief – what
    would RCU publication buy here, and at what writer cost?
 3. Shard count sweep: 1, 16, 256. Measure hot-key contention vs.
    memory overhead. (§6.3.5 granularity, empirically.)
@@ -69,7 +69,7 @@ statistics is §5.5's whole discussion, applied.
   the correctness mechanism; the hash is a performance hint.
 - Tombstones are deferred debt: logical size shrinks immediately,
   physical size only at compaction. Alert on the gap, not just size.
-- `logical_len` locks every shard sequentially — fine for telemetry,
+- `logical_len` locks every shard sequentially – fine for telemetry,
   never put it on a hot path (Lab 04's snapshot cost).
 
 ## Quick quiz
@@ -83,7 +83,7 @@ statistics is §5.5's whole discussion, applied.
 1. The job carries the removal's generation. Revival cleared the
    tombstone (generation no longer matches), so `compact` skips the
    erase. Proof-carrying deferral (§9's grace period, Lab 05/06).
-2. `incr` does its increment *inside* the shard lock — the lock is
+2. `incr` does its increment *inside* the shard lock – the lock is
    the atomicity. `total_ops` reads Relaxed counters locklessly
    while other threads are between incrementing the counter and
    finishing their op; the sum is a sample of a moving system, i.e.

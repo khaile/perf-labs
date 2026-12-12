@@ -1,4 +1,4 @@
-//! Lab 09 — Validation (perfbook Ch. 11; formal methods bridge Ch. 12).
+//! Lab 09 – Validation (perfbook Ch. 11; formal methods bridge Ch. 12).
 //!
 //! Two complementary techniques from the book's validation toolbox:
 //!
@@ -13,7 +13,7 @@
 //!  B. Exhaustive interleaving search for tiny models (Ch. 12-lite).
 //!     Two threads each do N load/add/store increments. Instead of
 //!     running them and hoping, BFS over *every* interleaving computes
-//!     the exact set of reachable final values — proof for the model,
+//!     the exact set of reachable final values – proof for the model,
 //!     not a sample. The atomic fetch_add model reaches exactly one
 //!     value. This is hand-rolled model checking; `loom` does the
 //!     general version over real Rust code (see README).
@@ -32,7 +32,7 @@ struct Op {
     amt: i64,
 }
 
-/// xorshift64* — tiny, fast, seedable. Deterministic per thread.
+/// xorshift64* – tiny, fast, seedable. Deterministic per thread.
 struct Rng(u64);
 
 impl Rng {
@@ -95,7 +95,7 @@ impl Bank {
 
     /// Lock everything in index order → consistent snapshot of the total.
     /// (Locking accounts one at a time here would observe mid-transfer
-    /// states and report false violations — a classic test bug.)
+    /// states and report false violations – a classic test bug.)
     fn total_snapshot(&self) -> i64 {
         let guards: Vec<_> = self.accounts.iter().map(|a| a.lock().unwrap()).collect();
         guards.iter().fold(0i64, |acc, g| acc + **g)
@@ -146,7 +146,7 @@ fn run_workload(
             workers.push(s.spawn(move || {
                 // ~120k worst-case outflow from any one account across
                 // the test < 1_000_000 opening, so no transfer can fail
-                // in any interleaving (order independence — see README).
+                // in any interleaving (order independence – see README).
                 let ops = gen_ops(
                     0x9E37_79B9 + t as u64 * 65_537,
                     ops_per_thread,
@@ -295,7 +295,7 @@ mod tests {
 
     #[test]
     fn load_store_model_loses_updates() {
-        // 2 threads x 2 increments: exactly {2, 3, 4} reachable — the
+        // 2 threads x 2 increments: exactly {2, 3, 4} reachable – the
         // missing 1 increment and missing 2 both occur in some schedule.
         assert_eq!(reachable_finals_load_store(2), BTreeSet::from([2, 3, 4]));
     }

@@ -1,6 +1,6 @@
-# Lab 09 — Validation: Stress, Invariants, Replay, and Exhaustive Interleavings
+# Lab 09 – Validation: Stress, Invariants, Replay, and Exhaustive Interleavings
 
-**Book:** Ch. 11 (Validation), Ch. 12 (Formal Verification) — the bridge between them.
+**Book:** Ch. 11 (Validation), Ch. 12 (Formal Verification) – the bridge between them.
 
 ## Run
 
@@ -18,13 +18,13 @@ cargo test -p lab09-validation
 1. **Invariant (§11.3):** a reader thread repeatedly locks *all*
    accounts in index order and asserts the total is unchanged. Locking
    accounts one at a time would catch mid-transfer states and report
-   false violations — the snapshot must be atomic, so all locks are
+   false violations – the snapshot must be atomic, so all locks are
    held simultaneously (hierarchical locking, Lab 04).
 2. **Replay oracle (§11.4):** each thread's operations come from a
    seeded xorshift RNG and are recorded. After joining, the recorded
    stream is replayed sequentially; final balances must match exactly.
    Transfers on sufficient funds commute, so any interleaving equals
-   the replay — a mismatch means a lost/duplicated transfer, a torn
+   the replay – a mismatch means a lost/duplicated transfer, a torn
    balance, or a lock-order bug, and the seed reproduces it every time.
 3. **Bounded failure:** opening balances are sized so no transfer can
    ever fail in any interleaving (worst-case outflow per account ≪
@@ -37,19 +37,19 @@ The lesson generalizes: a stress test without a *checkable oracle*
 
 `reachable_finals_load_store` BFS-explores every interleaving of two
 threads doing load/add/store increments and collects the exact set of
-reachable final values: for 2×2 it is `{2, 3, 4}` — proof, not
+reachable final values: for 2×2 it is `{2, 3, 4}` – proof, not
 sampling, that lost updates happen. The atomic model
 (`fetch_add` as one step) reaches only `{4}`.
 
 State space grows combinatorially, which is why real model checkers
-(Loom, herd7, CBMC — §12.3) exist: they explore the *same* idea over
+(Loom, herd7, CBMC – §12.3) exist: they explore the *same* idea over
 real code with pruning and partial-order reduction. The hand-rolled
 version here is honest about its limits: tiny programs only.
 
 ## Experiments
 
 1. Shrink opening balances until transfers can fail. Replay no longer
-   matches under some interleavings — the oracle assumption broke.
+   matches under some interleavings – the oracle assumption broke.
    How would you record *outcomes* too and restore determinism?
 2. Add a third thread to the load/store explorer (state grows; watch
    the visited-set explode). This is the curse §12.1 warns about.
@@ -80,7 +80,7 @@ version here is honest about its limits: tiny programs only.
 
 1. Replay reorders operations. If a transfer's success depends on the
    current balance, reordering can flip outcomes (success ↔ failure),
-   so concurrent and replayed results legitimately differ — the
+   so concurrent and replayed results legitimately differ – the
    comparison would flag correct code. Sufficient funds removes the
    order dependence.
 2. Completeness for the model: BFS visits *every* reachable state, so

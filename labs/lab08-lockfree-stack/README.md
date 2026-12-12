@@ -1,4 +1,4 @@
-# Lab 08 — A Lock-Free Stack, the ABA Problem, and Deferred Reclamation
+# Lab 08 – A Lock-Free Stack, the ABA Problem, and Deferred Reclamation
 
 **Book:** Ch. 10 (Data Structures), §14.2 (lockfree), Ch. 9 (deferred processing) applied.
 
@@ -12,7 +12,7 @@ cargo test -p lab08-lockfree-stack
 ## What's here
 
 `Stack` is the Treiber stack (1992): push and pop are CAS loops on one
-atomic head pointer — no locks, so a stalled thread never blocks others
+atomic head pointer – no locks, so a stalled thread never blocks others
 (the book's definition of lock-freedom progress, §14.2).
 
 ```text
@@ -24,7 +24,7 @@ The interesting part is what happens to the popped node. Freeing it
 immediately (the C textbook version) is a use-after-free waiting to
 happen: another thread may have loaded `head`, be about to read
 `head.next`, and the memory gets recycled underneath it. Worse, the
-recycled address may reappear as a *new* head — the **ABA problem**:
+recycled address may reappear as a *new* head – the **ABA problem**:
 a stale CAS compares equal (A…B…A) and links the stack to garbage.
 
 This lab's fix is deferred reclamation, straight from Ch. 9: popped
@@ -36,7 +36,7 @@ accumulate until the stack dies (epochs/`crossbeam-epoch` bound that
 in production).
 
 All unsafe code is in `push`/`pop`/`Drop`, each block carrying its
-safety argument inline. Everything else — the CAS loops, the tests —
+safety argument inline. Everything else – the CAS loops, the tests –
 is safe Rust driving an unsafe container, the standard library's own
 pattern.
 
@@ -44,7 +44,7 @@ pattern.
 
 1. **Break it (in a scratch copy):** free the node in `pop` with
    `Box::from_raw`. Run the concurrent test under stress (raise counts,
-   `--release`). It will eventually crash or corrupt — undefined
+   `--release`). It will eventually crash or corrupt – undefined
    behavior that usually "works". This is why the book insists on
    validation under sanitizers/TSAN (§11) for lock-free code.
 2. Bound the retired list: free retired nodes older than N epochs
@@ -58,7 +58,7 @@ pattern.
 
 ## Pitfalls
 
-- `compare_exchange_weak` may fail spuriously — always loop. On ARM
+- `compare_exchange_weak` may fail spuriously – always loop. On ARM
   this is common; on x86 rare. Never assert single-shot CAS success.
 - Lock-freedom ≠ wait-freedom: an unlucky thread can retry forever
   while others progress. The system progresses; the thread may not.
@@ -74,7 +74,7 @@ pattern.
 
 <details><summary>Answers</summary>
 
-1. The popped node's allocation is still alive — it sits in the
+1. The popped node's allocation is still alive – it sits in the
    retired list until `Drop`. The read sees a stable, never-rewritten
    `next`; if the pop already happened, our CAS will fail (head has
    moved) and we retry.

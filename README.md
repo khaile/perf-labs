@@ -5,8 +5,8 @@ Hands-on Rust labs based on Paul E. McKenney's **perfbook**
 edition 2026.06.21a).
 
 The book's examples are in C (POSIX threads, GCC/C11 atomics, kernel RCU).
-These labs translate the same ideas into idiomatic, safe Rust — **std only,
-no external crates** in the code itself — so every lab builds offline with
+These labs translate the same ideas into idiomatic, safe Rust – **std only,
+no external crates** in the code itself – so every lab builds offline with
 a stock toolchain. (Lab 11 additionally integrates Google's Anneal
 verifier as an *external, optional* tool; its kernels are std-only Rust.)
 
@@ -17,11 +17,11 @@ cargo run  -p lab05-deferred-work --release
 ```
 
 > Use `--release` for any timing/benchmark output. Debug builds distort
-> lock and atomic costs badly — the book makes the same point about
+> lock and atomic costs badly – the book makes the same point about
 > measuring synchronization overhead under a debugger (Ch. 3, Ch. 11).
 
 **Requirements:** Rust **1.100.1** (pinned in `rust-toolchain.toml`), edition **2024**.
-Shared settings live once in the root workspace manifest —
+Shared settings live once in the root workspace manifest –
 
 ```toml
 # Cargo.toml (workspace root)
@@ -35,7 +35,7 @@ edition = "2024"
 rust-version = "1.100.1"
 ```
 
-— and every lab crate inherits them instead of repeating values:
+– and every lab crate inherits them instead of repeating values:
 
 ```toml
 # labs/lab01-counting/Cargo.toml (likewise all members)
@@ -69,16 +69,16 @@ Q&A appendix are discussion material; Lab 09's README links the validation
 ideas forward to tools like `loom` if you want model checking beyond the
 hand-rolled enumerator here. Lab 11 takes Ch. 12 literally: the same
 kernels, machine-checked with Anneal (Linux-only capture in the alpha;
-see its README for what is — and is not — proved).
+see its README for what is – and is not – proved).
 
 ## Suggested path (about six weeks, one lab per week half)
 
-1. **Week 1 — foundations:** Lab 01, then Lab 02. Read book Ch. 2–5.
-2. **Week 2 — design:** Lab 03, Lab 04. Read Ch. 6–8.
-3. **Week 3 — deferral & RCU:** Lab 05, Lab 06. Read Ch. 9 and Appendix B.
-4. **Week 4 — data structures:** Lab 08. Read Ch. 10.
-5. **Week 5 — ordering:** Lab 07. Read Ch. 14–15 and Appendix C slowly.
-6. **Week 6 — proof & integration:** Lab 09, then Lab 10, then Lab 11
+1. **Week 1 – foundations:** Lab 01, then Lab 02. Read book Ch. 2–5.
+2. **Week 2 – design:** Lab 03, Lab 04. Read Ch. 6–8.
+3. **Week 3 – deferral & RCU:** Lab 05, Lab 06. Read Ch. 9 and Appendix B.
+4. **Week 4 – data structures:** Lab 08. Read Ch. 10.
+5. **Week 5 – ordering:** Lab 07. Read Ch. 14–15 and Appendix C slowly.
+6. **Week 6 – proof & integration:** Lab 09, then Lab 10, then Lab 11
    (Anneal; needs a Linux host/container for capture). Read Ch. 11–13.
 
 Each lab README follows the same rhythm: book reference → what's running →
@@ -89,7 +89,7 @@ bottom of the file).
 
 | Book (C) | Rust (std) | Note |
 |---|---|---|
-| `pthread_create` / join | `std::thread::spawn`, `std::thread::scope` | Scoped threads borrow stack data safely — three lifetimes checked instead of raw pointers. |
+| `pthread_create` / join | `std::thread::spawn`, `std::thread::scope` | Scoped threads borrow stack data safely – three lifetimes checked instead of raw pointers. |
 | `pthread_mutex_t` | `std::sync::Mutex` | Poisoning on panic; `.unwrap()` surfaces it. |
 | `pthread_rwlock_t` | `std::sync::RwLock` | Writer starvation / preference is platform-dependent. |
 | GCC `__atomic_*`, C11 `<stdatomic.h>` | `std::sync::atomic::*` | `fetch_add`, `compare_exchange`, `Ordering`. |
@@ -102,16 +102,16 @@ bottom of the file).
 ## Ground rules
 
 - **Safe Rust has no data races.** Code that would race on plain `u64`s in C
-  simply does not compile here — the compiler forces you to pick a
+  simply does not compile here – the compiler forces you to pick a
   synchronization story (lock, atomic, ownership, channel). Where the book
   shows a plain shared counter losing updates, Lab 01 reproduces the *lost
   update* with separate atomic load/store steps, which is defined behavior.
 - **Unsafe code appears only in Lab 08** (the lock-free stack), is fenced
   with `// SAFETY:` comments, and never frees a node another thread may
-  still dereference — exactly the book's deferred-reclamation lesson.
+  still dereference – exactly the book's deferred-reclamation lesson.
 - **Anneal (Lab 11) is alpha and Linux-only for capture.** Its receipts
   disclose scope, assumptions, and taint; treat a pass as strong
-  bug-finding evidence, not a production soundness guarantee — upstream
+  bug-finding evidence, not a production soundness guarantee – upstream
   says the same. Nothing in Labs 01–10 depends on it.
 - **Tests are bounded.** Stress loops have fixed iteration counts so
   `cargo test` finishes in seconds. Benchmarks print numbers but never
@@ -121,7 +121,7 @@ bottom of the file).
 
 ## Building one lab standalone
 
-Labs are independent workspace members (each duplicates its small harness —
+Labs are independent workspace members (each duplicates its small harness –
 deliberate, so you can copy a lab into its own repo). You can also build a
 single file directly:
 

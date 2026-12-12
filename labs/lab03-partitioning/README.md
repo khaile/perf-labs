@@ -1,4 +1,4 @@
-# Lab 03 — Partitioning and Synchronization Design
+# Lab 03 – Partitioning and Synchronization Design
 
 **Book:** Ch. 6 (§6.1 exercises, §6.3 granularity, §6.4 parallel fastpath).
 
@@ -14,7 +14,7 @@ cargo test -p lab03-partitioning
 Three answers to "how do threads avoid stepping on each other?", in
 increasing order of synchronization:
 
-### A. Data ownership (§6.3.4) — no locks
+### A. Data ownership (§6.3.4) – no locks
 
 `double_in_place` splits a `Vec<i64>` with `chunks_mut`. The borrow
 checker proves the chunks are disjoint, so each scoped thread mutates
@@ -25,7 +25,7 @@ the program, not a protocol, decides who touches what.
 
 `process_deque` puts all items in one `Mutex<VecDeque<_>>`. Workers pop
 from the front or back (deque stealing, like the book's exercise) but
-hold the lock **only for the pop** — processing happens unlocked. That
+hold the lock **only for the pop** – processing happens unlocked. That
 brief critical section guarding just the hand-off is the book's
 "parallel fastpath": the common case never blocks on others' work.
 
@@ -33,7 +33,7 @@ brief critical section guarding just the hand-off is the book's
 
 Five philosophers, five chopstick mutexes. Eating requires *two*
 locks, which is where deadlock (circular wait) lives. The fix used
-here: **always acquire in increasing global index order** — the last
+here: **always acquire in increasing global index order** – the last
 philosopher takes chopstick 0 before chopstick 4. A wait cycle would
 need indices to increase all the way around the table and wrap below
 the start: impossible. This is the same total-order trick Lab 04 uses
@@ -43,7 +43,7 @@ for bank transfers.
 
 1. In C, replace ordering with "left chopstick first, always". It
    deadlocks. In Rust, try it (swap the `if seat < next` arms) and run
-   `cargo test` with a timeout — the test hangs. `timeout 5 cargo test`
+   `cargo test` with a timeout – the test hangs. `timeout 5 cargo test`
    and observe. Then restore ordering. *Never* ship the unordered
    version, even to "see if it happens".
 2. In B, make every worker pop_front only. Correctness is unchanged;
@@ -56,14 +56,14 @@ for bank transfers.
 ## Pitfalls
 
 - `chunks_mut` needs the *length known up front* and roughly uniform
-  work — it is data partitioning, not work partitioning (B). Choosing
+  work – it is data partitioning, not work partitioning (B). Choosing
   between them is §6.1's whole discussion.
 - Locking order must be a *global* rule every thread obeys. One
   disordered path reintroduces the cycle. In real code, put the rule
   in one function (`dine`, `transfer`) and never lock raw pairs at
   call sites.
 - Philosophers holding both guards is fine in Rust because guards are
-  RAII: drop order at scope end releases in reverse — no `unlock`
+  RAII: drop order at scope end releases in reverse – no `unlock`
   forgotten on an early-return path.
 
 ## Quick quiz
@@ -76,7 +76,7 @@ for bank transfers.
 
 1. `chunks_mut` yields `&mut [i64]` pieces that the type system proves
    disjoint, and `thread::scope` only lets a thread borrow its own
-   piece. Aliasing `&mut` references are unrepresentable — ownership
+   piece. Aliasing `&mut` references are unrepresentable – ownership
    replaces runtime exclusion.
 2. The pop under lock transfers unique ownership of that item out of
    the queue; once popped it exists in exactly one worker's `mine`
