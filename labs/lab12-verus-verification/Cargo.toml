@@ -1,0 +1,7 @@
+[package]
+name = "lab12-verus-verification"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]

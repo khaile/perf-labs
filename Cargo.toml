@@ -11,6 +11,7 @@ members = [
     "labs/lab09-validation",
     "labs/lab10-capstone-kv",
     "labs/lab11-anneal-verification",
+    "labs/lab12-verus-verification",
 ]
 resolver = "3"
 

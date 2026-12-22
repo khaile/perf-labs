@@ -24,7 +24,7 @@ The interesting part is what happens to the popped node. Freeing it
 immediately (the C textbook version) is a use-after-free waiting to
 happen: another thread may have loaded `head`, be about to read
 `head.next`, and the memory gets recycled underneath it. Worse, the
-recycled address may reappear as a *new* head – the **ABA problem**:
+recycled address may reappear as a _new_ head – the **ABA problem**:
 a stale CAS compares equal (A…B…A) and links the stack to garbage.
 
 This lab's fix is deferred reclamation, straight from Ch. 9: popped
@@ -62,7 +62,7 @@ pattern.
   this is common; on x86 rare. Never assert single-shot CAS success.
 - Lock-freedom ≠ wait-freedom: an unlucky thread can retry forever
   while others progress. The system progresses; the thread may not.
-- `unsafe impl Sync for Stack` is a *promise*. Its justification is
+- `unsafe impl Sync for Stack` is a _promise_. Its justification is
   the contract in the file header. Change reclamation and you must
   re-argue it.
 

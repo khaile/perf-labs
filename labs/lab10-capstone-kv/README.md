@@ -14,13 +14,13 @@ cargo test -p lab10-capstone-kv
 `ShardedKv` is deliberately small but structurally complete – every
 decision is one from an earlier lab:
 
-| Design choice | Lab | Book |
-|---|---|---|
-| 16 shards, FNV-1a routing, lock per shard | 03/04 | §6.3 data partitioning |
-| Per-shard `AtomicU64` op counters (Relaxed) | 01/02 | §5.2 statistical counters |
-| `remove` tombstones + queues deferred cleanup | 05 | Ch. 9 deferred processing |
-| Generation-stamped cleanup jobs | 05/09 | Ch. 9 + validation mindset |
-| Exact hot-key assertions under contention | 09 | §11.3 invariants |
+| Design choice                                 | Lab   | Book                       |
+| --------------------------------------------- | ----- | -------------------------- |
+| 16 shards, FNV-1a routing, lock per shard     | 03/04 | §6.3 data partitioning     |
+| Per-shard `AtomicU64` op counters (Relaxed)   | 01/02 | §5.2 statistical counters  |
+| `remove` tombstones + queues deferred cleanup | 05    | Ch. 9 deferred processing  |
+| Generation-stamped cleanup jobs               | 05/09 | Ch. 9 + validation mindset |
+| Exact hot-key assertions under contention     | 09    | §11.3 invariants           |
 
 ### The deferred-delete race (the interesting bug)
 
@@ -28,7 +28,7 @@ decision is one from an earlier lab:
 revives the key before compaction runs, the queued job is stale – and
 erasing on its say-so would delete live data. The fix timestamps each
 removal with a generation number: the job erases only if the key is
-still tombstoned at *that* generation. `put`/`incr` clear the
+still tombstoned at _that_ generation. `put`/`incr` clear the
 tombstone, implicitly invalidating the job. The test
 `revived_key_survives_stale_cleanup` pins this down.
 
@@ -41,7 +41,7 @@ everything deferred must carry proof that the world hasn't moved on.
   lock makes the read-modify-write atomic w.r.t. other shard users.
 - `total_ops()` is **approximate telemetry** (§5.2): Relaxed per-shard
   counters, summed opportunistically. Mid-flight it can lag in-flight
-  ops; after joining it is exact here. If you needed exact *live*
+  ops; after joining it is exact here. If you needed exact _live_
   totals you'd sum under locks (Lab 09's snapshot) – and pay for it.
 
 Knowing which numbers in your system are invariants and which are
@@ -65,7 +65,7 @@ statistics is §5.5's whole discussion, applied.
 
 ## Pitfalls
 
-- Hash routing distributes *load*, not correctness: the shard lock is
+- Hash routing distributes _load_, not correctness: the shard lock is
   the correctness mechanism; the hash is a performance hint.
 - Tombstones are deferred debt: logical size shrinks immediately,
   physical size only at compaction. Alert on the gap, not just size.
@@ -83,7 +83,7 @@ statistics is §5.5's whole discussion, applied.
 1. The job carries the removal's generation. Revival cleared the
    tombstone (generation no longer matches), so `compact` skips the
    erase. Proof-carrying deferral (§9's grace period, Lab 05/06).
-2. `incr` does its increment *inside* the shard lock – the lock is
+2. `incr` does its increment _inside_ the shard lock – the lock is
    the atomicity. `total_ops` reads Relaxed counters locklessly
    while other threads are between incrementing the counter and
    finishing their op; the sum is a sample of a moving system, i.e.

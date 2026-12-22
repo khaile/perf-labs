@@ -20,7 +20,7 @@ Two layouts:
 
 Coherence protocols (MESI and friends) move whole lines between cores in
 an exclusive state. A store by thread A invalidates B's copy; B's next
-store must fetch the line back. The *data* is disjoint, the *line* is
+store must fetch the line back. The _data_ is disjoint, the _line_ is
 shared – hence "false" sharing. This is the hardware reason the book's
 array-based statistical counters (§5.2.2) disappoint until padded or
 partitioned by thread (§5.2.3).
@@ -33,7 +33,7 @@ only speed differs. Best-of-3 after a warm-up: single-shot timings lie.
 
 1. Sweep thread counts 1 → 2 → 4 → 8 (edit `main`). At 1 thread the gap
    should nearly vanish; it grows with core count. That signature –
-   *slows down as you add independent workers* – is how you recognize
+   _slows down as you add independent workers_ – is how you recognize
    false sharing in the wild.
 2. On Apple silicon change `align(64)` to `align(128)` and re-measure.
    Line size is a microarchitecture property, not a constant: the
@@ -47,10 +47,10 @@ only speed differs. Best-of-3 after a warm-up: single-shot timings lie.
 
 ## Pitfalls
 
-- Padding wastes memory and can *hurt* when counters are mostly read
+- Padding wastes memory and can _hurt_ when counters are mostly read
   together (one line fetched once serves all readers). Pad the hot,
   write-mostly, independently-owned case.
-- `align(64)` guarantees separation only if the *first* field starts at
+- `align(64)` guarantees separation only if the _first_ field starts at
   a line boundary – `Vec` allocation alignment handles this here, but
   embedding a padded struct inside another struct needs care.
 - The real fix is often Lab 01's: don't share at all – thread-local or
@@ -58,7 +58,7 @@ only speed differs. Best-of-3 after a warm-up: single-shot timings lie.
 
 ## Quick quiz
 
-1. Why does the packed version sometimes run *slower with more threads*
+1. Why does the packed version sometimes run _slower with more threads_
    even though each thread touches only its own counter?
 2. Does padding change any result values? Why not?
 

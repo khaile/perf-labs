@@ -17,14 +17,14 @@ the sole taint is `--allow-unsandboxed-elaboration` (no bubblewrap in
 the container; the proof itself is Lean-kernel-checked either way, and
 the receipt discloses the taint). Upstream's own scalar and signed
 AiPcc fixtures verified in the same environment as controls. The CI
-workflow runs the same script on `ubuntu-latest` *without* the
+workflow runs the same script on `ubuntu-latest` _without_ the
 unsandboxed flag, where a pass is untainted `[OK]`.
 
 ## Why Anneal, why here
 
 Chapter 12 argues that testing samples behavior while proof covers it –
 all inputs, all paths. Lab 09 did the honest miniature version
-(hand-rolled BFS over interleavings of a *model*). Anneal takes the
+(hand-rolled BFS over interleavings of a _model_). Anneal takes the
 next step: it captures the MIR of the real Rust code, states the claim
 as a Lean 4 theorem over a mechanized MIR semantics, and kernel-checks
 the proof. The receipt records exactly what was proven, what was
@@ -33,25 +33,25 @@ Ch. 12's "who checks the checker?" (a small TCB around Lean's kernel).
 
 Anneal needs three ingredients, and this lab provides all three:
 
-| Ingredient | Here |
-|---|---|
-| program | `src/lib.rs` – four scalar kernels lifted from Labs 01/04/09/10 |
-| specification | `anneal/Spec.lean` |
-| proof | `anneal/Proof.lean` |
+| Ingredient    | Here                                                            |
+| ------------- | --------------------------------------------------------------- |
+| program       | `src/lib.rs` – four scalar kernels lifted from Labs 01/04/09/10 |
+| specification | `anneal/Spec.lean`                                              |
+| proof         | `anneal/Proof.lean`                                             |
 
 ## The kernels
 
 Pure, total, acyclic scalar functions – deliberately inside Anneal's
 current Profile v1 (pointer-free scalar) subset:
 
-| Kernel | From | Fault being excluded |
-|---|---|---|
-| `xorshift64star_step` | Lab 09 RNG | shift-by-≥64, multiply overflow panic |
-| `fnv1a_step` | Lab 10 hash | multiply overflow panic |
-| `shard_index` | Lab 10 routing | remainder-by-zero (divisor is a `const 16`) |
+| Kernel                | From            | Fault being excluded                             |
+| --------------------- | --------------- | ------------------------------------------------ |
+| `xorshift64star_step` | Lab 09 RNG      | shift-by-≥64, multiply overflow panic            |
+| `fnv1a_step`          | Lab 10 hash     | multiply overflow panic                          |
+| `shard_index`         | Lab 10 routing  | remainder-by-zero (divisor is a `const 16`)      |
 | `debit_if_affordable` | Lab 04 transfer | signed overflow (guard = the exact precondition) |
 
-Note what is *not* here: no pointers, atomics, threads, allocation, or
+Note what is _not_ here: no pointers, atomics, threads, allocation, or
 loops. The Lab 07 memory-ordering code, Lab 08 lock-free stack, and
 Lab 06 RCU are outside the alpha verifier's reach – Ch. 12's honest
 boundary today. Lab 09's model checker remains the tool for those.
@@ -74,7 +74,7 @@ Anneal's bundled abstract interpreter
 (`AutoProve.bodyVerified_of_autoVerifyAcyclic rfl rfl rfl`), the same
 pattern as upstream's `aipcc_e2e` regression tests.
 
-This is a *safety* proof, not a functional one: the spec does not
+This is a _safety_ proof, not a functional one: the spec does not
 assert `shard_index h < 16` or that the debit guard computes the
 intended balance. Spec-authoring discipline matters here – a `True`
 property is a deliberate, documented scope decision (see the header
@@ -107,7 +107,7 @@ only** – on macOS capture fails closed with exactly that message
 - **Upstream setup path (Linux):** `nix build .#omnibus-archive`,
   `cargo run -p cargo-anneal -- setup --local-archive …`, then
   `cargo anneal verify --request …`. (The Nix omnibus currently fails
-  to *build* on macOS – capture links `-lz`, unresolved in the Darwin
+  to _build_ on macOS – capture links `-lz`, unresolved in the Darwin
   sandbox – another reason the components path above is the script's
   default.)
 
@@ -143,7 +143,7 @@ Trust the receipt JSON + exit code, not just the card.
    `--manifest-path` shortcut and compare the `[SCOPED]` receipt
    against the whole-crate `[OK]`.
 5. Run the upstream standalone example (`cargo anneal skill
-   --example`) once, then mutate `zero()` to return `1` and watch it
+--example`) once, then mutate `zero()` to return `1` and watch it
    fail – the smallest possible feel for proof-vs-code checking.
 
 ## Pitfalls
@@ -164,13 +164,13 @@ Trust the receipt JSON + exit code, not just the card.
 ## Quick quiz
 
 1. Why must `shard_index`'s divisor be a constant for the safety
-   proof to go through on a *safe* function?
+   proof to go through on a _safe_ function?
 2. Your receipt says `[OK]` but a teammate says the elaboration ran
    with `--allow-unsandboxed-elaboration`. Contradiction?
 
 <details><summary>Answers</summary>
 
-1. For safe functions, `BodyVerified` quantifies over *all* well-typed
+1. For safe functions, `BodyVerified` quantifies over _all_ well-typed
    arguments – there is no caller-precondition channel. A parameter
    divisor admits `0`, and remainder-by-zero faults. A `const 16`
    makes the fault unreachable for every input, which is exactly

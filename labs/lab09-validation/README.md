@@ -15,7 +15,7 @@ cargo test -p lab09-validation
 
 `run_workload` runs concurrent bank transfers while three checks fire:
 
-1. **Invariant (§11.3):** a reader thread repeatedly locks *all*
+1. **Invariant (§11.3):** a reader thread repeatedly locks _all_
    accounts in index order and asserts the total is unchanged. Locking
    accounts one at a time would catch mid-transfer states and report
    false violations – the snapshot must be atomic, so all locks are
@@ -30,7 +30,7 @@ cargo test -p lab09-validation
    ever fail in any interleaving (worst-case outflow per account ≪
    opening). That makes "commutes" airtight instead of hopeful.
 
-The lesson generalizes: a stress test without a *checkable oracle*
+The lesson generalizes: a stress test without a _checkable oracle_
 (invariant, model, replay) only proves the program didn't crash.
 
 ### B. Exhaustive interleaving search (Ch. 12 in miniature)
@@ -42,7 +42,7 @@ sampling, that lost updates happen. The atomic model
 (`fetch_add` as one step) reaches only `{4}`.
 
 State space grows combinatorially, which is why real model checkers
-(Loom, herd7, CBMC – §12.3) exist: they explore the *same* idea over
+(Loom, herd7, CBMC – §12.3) exist: they explore the _same_ idea over
 real code with pruning and partial-order reduction. The hand-rolled
 version here is honest about its limits: tiny programs only.
 
@@ -50,14 +50,14 @@ version here is honest about its limits: tiny programs only.
 
 1. Shrink opening balances until transfers can fail. Replay no longer
    matches under some interleavings – the oracle assumption broke.
-   How would you record *outcomes* too and restore determinism?
+   How would you record _outcomes_ too and restore determinism?
 2. Add a third thread to the load/store explorer (state grows; watch
    the visited-set explode). This is the curse §12.1 warns about.
 3. Replace the hand explorer with `loom`: rewrite `count_with_atomic`
    Lab 01-style behind `#[cfg(loom)]` and run `cargo loom check`.
    Compare reachable outcomes with the BFS sets. For machine-checked
    proofs over real MIR instead of models, see Lab 11 (Anneal).
-4. Make the reader in A lock accounts in *reverse* order once. It
+4. Make the reader in A lock accounts in _reverse_ order once. It
    introduces a lock-order cycle vs. workers → hang. The invariant
    checker must obey the same protocol as the code it checks.
 
@@ -83,7 +83,7 @@ version here is honest about its limits: tiny programs only.
    so concurrent and replayed results legitimately differ – the
    comparison would flag correct code. Sufficient funds removes the
    order dependence.
-2. Completeness for the model: BFS visits *every* reachable state, so
+2. Completeness for the model: BFS visits _every_ reachable state, so
    "final ∈ {2,3,4}" is a theorem about the model. Stress runs sample
    schedules; a rare bad interleaving can hide for billions of runs
    (§12.2's motivation for formal methods).

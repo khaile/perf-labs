@@ -118,7 +118,7 @@ fn main() {
     let threads = thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(4);
-    let per_thread = 200_000;
+    let per_thread = 2_000_000;
     let expected = threads as u64 * per_thread;
     println!(
         "threads={threads} per_thread={per_thread} expected={expected}\n(run with --release for meaningful timings)"

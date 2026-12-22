@@ -15,13 +15,13 @@ Kernel RCU trades writer cost for reader freedom: readers never lock,
 writers wait out a grace period before freeing. This lab builds that
 shape with safe Rust primitives:
 
-| Kernel RCU concept | Here |
-|---|---|
+| Kernel RCU concept                                  | Here                                                                  |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
 | `rcu_read_lock()` … data walk … `rcu_read_unlock()` | clone `Arc` snapshot, drop the `RwLock` guard, read the immutable map |
-| publish new version (store + `smp_wmb`) | swap `Arc` under the write lock |
-| `kfree_rcu` / `call_rcu` deferred free | retired list + `Arc::strong_count` check in `reclaim()` |
-| grace period detection | "strong_count == 1 ⇒ only the retired list references it" |
-| epoch / generation | `epoch` counter, bumped per publish |
+| publish new version (store + `smp_wmb`)             | swap `Arc` under the write lock                                       |
+| `kfree_rcu` / `call_rcu` deferred free              | retired list + `Arc::strong_count` check in `reclaim()`               |
+| grace period detection                              | "strong_count == 1 ⇒ only the retired list references it"             |
+| epoch / generation                                  | `epoch` counter, bumped per publish                                   |
 
 The key move is in `get`: the read lock is held only long enough to
 clone the `Arc`. After that the reader touches an immutable
@@ -30,7 +30,7 @@ because `Arc` keeps the allocation alive exactly as long as any reader
 references it. That is the grace period, proven by the type system
 instead of by quiescent-state tracking.
 
-## What this is *not*
+## What this is _not_
 
 - **Publication still locks briefly.** Kernel RCU publishes with a
   single pointer store plus barrier; readers locklessly dereference.
@@ -54,7 +54,7 @@ instead of by quiescent-state tracking.
    repetitions of `main`.
 3. Feed retired snapshots into Lab 05's `GraceQueue` instead of
    counting strong refs: free only from the deferred callback.
-   Compare semantics when a reader is *slow* vs *stuck*.
+   Compare semantics when a reader is _slow_ vs _stuck_.
 4. The book's toy RCUs (§App. B.1–B.3) progress from locking to
    per-CPU counters to QSBR. Map each onto what `Arc` gives you for
    free, and what it does not (memory reclamation timing).
@@ -65,7 +65,7 @@ instead of by quiescent-state tracking.
   atomic RMW on a shared cache line – under extreme reader counts it
   is the new bottleneck. Kernel RCU readers touch no shared writable
   state at all. Know which regime you are in.
-- `strong_count` is a *hint*, not a proof, if other `Arc`s exist
+- `strong_count` is a _hint_, not a proof, if other `Arc`s exist
   outside the retired list (the tests carefully account for theirs).
   Production reclamation (`crossbeam-epoch`) tracks participants
   explicitly instead.
@@ -81,8 +81,8 @@ instead of by quiescent-state tracking.
 
 <details><summary>Answers</summary>
 
-1. `Arc` ownership is shared: the allocation lives while *any* clone
-   exists. Publication changes which snapshot *new* readers get;
+1. `Arc` ownership is shared: the allocation lives while _any_ clone
+   exists. Publication changes which snapshot _new_ readers get;
    existing clones keep the old epoch alive – grace period by
    refcount.
 2. Because reclamation must wait for the grace period to end. The

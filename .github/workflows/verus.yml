@@ -1,0 +1,32 @@
+name: verus-lab12
+
+# Verus verification is the expensive kind of CI, so this workflow runs
+# manually or when Lab 12 / the verify script changes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "labs/lab12-verus-verification/**"
+      - "scripts/verus-verify.sh"
+      - ".github/workflows/verus.yml"
+
+jobs:
+  verify-lab12:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses the SHA-256 object format. actions/checkout
+      # initializes a SHA-1 repo and then cannot fetch the SHA-256 commit
+      # by hash ("couldn't find remote ref <sha256>"). A plain clone
+      # negotiates the object format from the server, so clone manually
+      # (git clone has no --object-format flag; negotiation does it).
+      - name: Check out perf-labs (SHA-256 object format)
+        run: |
+          git clone --depth 1 \
+            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
+          git rev-parse --show-object-format
+          git rev-parse HEAD
+
+      # scripts/verus-verify.sh downloads the pinned Verus release and
+      # installs the Rust toolchain recorded in its version.json.
+      - name: Verify Lab 12 kernels with Verus
+        run: bash scripts/verus-verify.sh

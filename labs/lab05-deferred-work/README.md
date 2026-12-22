@@ -18,7 +18,7 @@ receiver behind a `Mutex`, one thread per worker, `Box<dyn FnOnce>`
 jobs. Three details worth noticing:
 
 - Workers hold the receiver lock only while blocked in `recv`, never
-  while executing a job – the lock protects the *hand-off*, not the work.
+  while executing a job – the lock protects the _hand-off_, not the work.
 - Shutdown is channel closure: dropping the sender makes every
   `recv` return `Err` after the queue drains, and `Drop` joins all
   workers. **No job is lost or left running after the pool is gone** –
@@ -29,13 +29,13 @@ jobs. Three details worth noticing:
 ### B. Grace-period callbacks
 
 `GraceQueue` models `call_rcu`: `defer(f)` schedules a callback, but it
-runs only when the active-reader set is empty – i.e. after a *grace
-period* during which every reader that could touch the old object has
+runs only when the active-reader set is empty – i.e. after a _grace
+period_ during which every reader that could touch the old object has
 finished. `reader_exit` of the last reader triggers the run.
 
 In the kernel the "has everyone quiesced?" check is distributed and
 clever (QSBR, per-CPU counters; §9.4). Here it is a `HashSet` because
-the lab wants the *shape* visible: scheduling ≠ execution, and the
+the lab wants the _shape_ visible: scheduling ≠ execution, and the
 delay is what makes reclamation safe.
 
 ## Experiments
@@ -43,7 +43,7 @@ delay is what makes reclamation safe.
 1. Submit jobs that sleep varying amounts. Watch the pool's queue
    semantics: is it FIFO? LIFO-by-steal? What would you change for a
    CPU-bound batch (Lab 03B) vs. latency-sensitive handlers?
-2. Make `GraceQueue` take a *snapshot* of readers at `defer` time
+2. Make `GraceQueue` take a _snapshot_ of readers at `defer` time
    rather than "whoever is active now". Which semantics match kernel
    RCU (callbacks must wait only for readers active at defer time)?
 3. Chain deferrals: a callback that itself calls `defer`. Deadlock?
@@ -73,7 +73,7 @@ delay is what makes reclamation safe.
 <details><summary>Answers</summary>
 
 1. Immediate execution defeats the deferral: the callback exists to
-   wait until readers who *might* reference the retired object are
+   wait until readers who _might_ reference the retired object are
    gone. Running early reintroduces the use-after-free the grace
    period exists to prevent (§9.2).
 2. Each `send` enqueues one `Box<dyn FnOnce>`; `recv` hands that box to

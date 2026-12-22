@@ -18,7 +18,7 @@ increasing order of synchronization:
 
 `double_in_place` splits a `Vec<i64>` with `chunks_mut`. The borrow
 checker proves the chunks are disjoint, so each scoped thread mutates
-its own slice while the others run. This is *static partitioning*:
+its own slice while the others run. This is _static partitioning_:
 the program, not a protocol, decides who touches what.
 
 ### B. Double-ended work queue (§6.1.2, §6.4.1)
@@ -31,7 +31,7 @@ brief critical section guarding just the hand-off is the book's
 
 ### C. Dining philosophers (§6.1.1)
 
-Five philosophers, five chopstick mutexes. Eating requires *two*
+Five philosophers, five chopstick mutexes. Eating requires _two_
 locks, which is where deadlock (circular wait) lives. The fix used
 here: **always acquire in increasing global index order** – the last
 philosopher takes chopstick 0 before chopstick 4. A wait cycle would
@@ -44,7 +44,7 @@ for bank transfers.
 1. In C, replace ordering with "left chopstick first, always". It
    deadlocks. In Rust, try it (swap the `if seat < next` arms) and run
    `cargo test` with a timeout – the test hangs. `timeout 5 cargo test`
-   and observe. Then restore ordering. *Never* ship the unordered
+   and observe. Then restore ordering. _Never_ ship the unordered
    version, even to "see if it happens".
 2. In B, make every worker pop_front only. Correctness is unchanged;
    throughput under uneven item costs is not. Add a fake cost
@@ -55,10 +55,10 @@ for bank transfers.
 
 ## Pitfalls
 
-- `chunks_mut` needs the *length known up front* and roughly uniform
+- `chunks_mut` needs the _length known up front_ and roughly uniform
   work – it is data partitioning, not work partitioning (B). Choosing
   between them is §6.1's whole discussion.
-- Locking order must be a *global* rule every thread obeys. One
+- Locking order must be a _global_ rule every thread obeys. One
   disordered path reintroduces the cycle. In real code, put the rule
   in one function (`dine`, `transfer`) and never lock raw pairs at
   call sites.
@@ -70,7 +70,7 @@ for bank transfers.
 
 1. Why can't `chunks_mut` sections race, even though the threads run
    truly in parallel?
-2. In B, why is it safe to process items *after* releasing the lock?
+2. In B, why is it safe to process items _after_ releasing the lock?
 
 <details><summary>Answers</summary>
 
@@ -80,7 +80,7 @@ for bank transfers.
    replaces runtime exclusion.
 2. The pop under lock transfers unique ownership of that item out of
    the queue; once popped it exists in exactly one worker's `mine`
-   Vec. The critical section protects the *queue's* invariant, not
+   Vec. The critical section protects the _queue's_ invariant, not
    the item's processing, which is private by then.
 
 </details>

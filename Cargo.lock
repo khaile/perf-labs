@@ -45,3 +45,7 @@ version = "0.1.0"
 [[package]]
 name = "lab11-anneal-verification"
 version = "0.1.0"
+
+[[package]]
+name = "lab12-verus-verification"
+version = "0.1.0"

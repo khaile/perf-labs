@@ -16,18 +16,18 @@ cargo test -p lab04-locking
 `Bank::transfer_ordered` always locks the **lower account index first**.
 Deadlock needs a cycle in the wait-for graph; a global acquisition
 order makes "holding A while waiting for B, with B < A" impossible, so
-no cycle can form. Deterministic, but a thread *blocks* holding its
+no cycle can form. Deterministic, but a thread _blocks_ holding its
 first lock.
 
 `Bank::transfer_try` never blocks: grab both locks or release and
 retry. No one ever waits while holding, so no cycle either – but now
 progress is probabilistic. Under heavy contention threads can
-*livelock* (retry forever, collide forever). The bound of 1,000
+_livelock_ (retry forever, collide forever). The bound of 1,000
 attempts plus fallback to ordered locking is the standard hybrid; the
 book discusses the same trade under "locking" performance hazards.
 
 The C version asks you to reproduce the deadlock by locking in
-argument order. In Rust you *can* write it – and hang. Try it in a
+argument order. In Rust you _can_ write it – and hang. Try it in a
 scratch copy with a timeout, then delete it: the lab's point is the
 fix, not the hang.
 
@@ -55,14 +55,14 @@ the common case (readers) never serializes. Two Rust-specific traps:
    numerous; a long read critical section erases the benefit.)
 3. Poison a mutex: panic inside a thread while holding a guard, then
    lock from main. Observe the `Err(PoisonError)`. Why is panicking
-   loudly the *safe* default here (Ch. 11's "fail stop")?
+   loudly the _safe_ default here (Ch. 11's "fail stop")?
 
 ## Pitfalls
 
 - Guards are values: `let _g = lock()` that is never used still drops
-  at scope end, but `let _ = lock()` drops *immediately*. Holding-time
+  at scope end, but `let _ = lock()` drops _immediately_. Holding-time
   bugs in Rust are usually one underscore away from locking bugs.
-- `try_lock` failure includes *poisoned* – distinguish contention from
+- `try_lock` failure includes _poisoned_ – distinguish contention from
   poisoning before retrying in production code.
 - Lock ordering is a protocol, not a hint: document it at the type
   (`Bank`'s doc comment) and enforce it in one place.
